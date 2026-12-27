@@ -1,0 +1,10 @@
+name: proofstamp
+displayName: ProofStamp — Cryptographic Web & Content Notary
+description: Freeze tamper-proof, Ed25519-signed snapshots of any URL or document and prove later whether the content changed.
+runtime: remote
+url: https://proofstamp.stunlist.com/mcp
+homepage: https://proofstamp.stunlist.com
+categories:
+  - security
+  - developer-tools
+  - productivity

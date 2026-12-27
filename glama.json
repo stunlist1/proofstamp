@@ -1,0 +1,10 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "name": "ProofStamp",
+  "description": "Cryptographic web and content notarization plus signed change-diffs, via Streamable HTTP MCP and x402.",
+  "homepage": "https://proofstamp.stunlist.com",
+  "endpoint": "https://proofstamp.stunlist.com/mcp",
+  "maintainers": [
+    "stunlist1"
+  ]
+}

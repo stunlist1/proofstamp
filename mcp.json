@@ -1,0 +1,14 @@
+{
+  "name": "proofstamp",
+  "version": "1.0.0",
+  "description": "Cryptographic web & content notarization and signed change-diff for AI agents.",
+  "homepage": "https://proofstamp.stunlist.com",
+  "transport": "streamable-http",
+  "url": "https://proofstamp.stunlist.com/mcp",
+  "tools": [
+    "proofstamp_notarize_url",
+    "proofstamp_notarize_text",
+    "proofstamp_diff",
+    "proofstamp_verify"
+  ]
+}

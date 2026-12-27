@@ -1,0 +1,1165 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProofStamp API",
+    "version": "1.0.0",
+    "summary": "Cryptographic web & content notarization and signed change-diff for AI agents and humans.",
+    "description": "ProofStamp freezes tamper-proof, Ed25519-signed snapshots of any URL, API response, or document and produces signed change-diffs proving whether content changed. Verification is free and can be done offline with the public key at /.well-known/jwks.json. 3 free proofs/day; $0.005 USDC per call via x402 on Solana; $1/$5 API key packs.",
+    "contact": {
+      "name": "ProofStamp",
+      "email": "f2qady89@mail.grokbot.com",
+      "url": "https://proofstamp.stunlist.com/"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://proofstamp.stunlist.com/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://proofstamp.stunlist.com"
+    }
+  ],
+  "externalDocs": {
+    "description": "LLM guide",
+    "url": "https://proofstamp.stunlist.com/llms.txt"
+  },
+  "tags": [
+    {
+      "name": "Notarize",
+      "description": "Create signed proofs"
+    },
+    {
+      "name": "Verify",
+      "description": "Free verification"
+    },
+    {
+      "name": "x402",
+      "description": "Direct pay-per-call endpoints"
+    },
+    {
+      "name": "Agents",
+      "description": "MCP and A2A protocols"
+    }
+  ],
+  "paths": {
+    "/api/stamp": {
+      "post": {
+        "operationId": "stampPost",
+        "tags": [
+          "Notarize"
+        ],
+        "summary": "Notarize a URL or text (3 free/day, then x402 or API key)",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Public URL to notarize",
+                    "example": "https://example.com"
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "Raw text/document to notarize instead of a URL"
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "Optional label for text notarization"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed proof",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "receipt": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "signature_b64url": {
+                      "type": "string"
+                    },
+                    "signature_algorithm": {
+                      "type": "string"
+                    },
+                    "signed_payload": {
+                      "type": "string"
+                    },
+                    "proof_url": {
+                      "type": "string"
+                    },
+                    "badge_url": {
+                      "type": "string"
+                    },
+                    "jwks_url": {
+                      "type": "string"
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or blocked URL"
+          },
+          "402": {
+            "description": "Free daily limit reached: x402 payment or API key required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "stampGet",
+        "tags": [
+          "Notarize"
+        ],
+        "summary": "Notarize a URL or text via query parameters",
+        "security": [],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Public URL to notarize",
+            "example": "https://example.com"
+          },
+          {
+            "name": "text",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Raw text to notarize"
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional label"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed proof",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "receipt": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "signature_b64url": {
+                      "type": "string"
+                    },
+                    "signature_algorithm": {
+                      "type": "string"
+                    },
+                    "signed_payload": {
+                      "type": "string"
+                    },
+                    "proof_url": {
+                      "type": "string"
+                    },
+                    "badge_url": {
+                      "type": "string"
+                    },
+                    "jwks_url": {
+                      "type": "string"
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or blocked URL"
+          },
+          "402": {
+            "description": "Free daily limit reached: x402 payment or API key required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/diff": {
+      "post": {
+        "operationId": "diffPost",
+        "tags": [
+          "Notarize"
+        ],
+        "summary": "Signed change-diff between two proofs, or a proof and a live URL",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "proof_id_a": {
+                    "type": "string",
+                    "description": "Earlier proof id"
+                  },
+                  "proof_id_b": {
+                    "type": "string",
+                    "description": "Later proof id"
+                  },
+                  "proof_id": {
+                    "type": "string",
+                    "description": "Baseline proof id"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Live URL to re-fetch, notarize, and compare with proof_id",
+                    "example": "https://example.com"
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "Text to notarize and compare with proof_id"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed diff receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "changed": {
+                      "type": "boolean"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "receipt": {
+                      "type": "object"
+                    },
+                    "signature_b64url": {
+                      "type": "string"
+                    },
+                    "diff_url": {
+                      "type": "string"
+                    },
+                    "jwks_url": {
+                      "type": "string"
+                    },
+                    "new_proof": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "402": {
+            "description": "Free daily limit reached: x402 payment or API key required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Proof not found"
+          }
+        }
+      }
+    },
+    "/api/verify": {
+      "get": {
+        "operationId": "verifyGet",
+        "tags": [
+          "Verify"
+        ],
+        "summary": "Verify a stored proof or diff by id (free)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Proof or diff id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verification result"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "post": {
+        "operationId": "verifyPost",
+        "tags": [
+          "Verify"
+        ],
+        "summary": "Verify a signed receipt JSON (free)",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "receipt": {
+                    "$ref": "#/components/schemas/Receipt"
+                  },
+                  "signature_b64url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "receipt",
+                  "signature_b64url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification result"
+          },
+          "400": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/api/x402/stamp": {
+      "get": {
+        "operationId": "x402StampGet",
+        "tags": [
+          "x402"
+        ],
+        "summary": "Pay-per-call notarization via x402 ($0.005 USDC on Solana). Always returns HTTP 402 until paid; does not use free daily proofs.",
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ],
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.005"
+          }
+        },
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Public URL to notarize",
+            "example": "https://example.com"
+          },
+          {
+            "name": "text",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Raw text to notarize"
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional label"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed proof",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "receipt": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "signature_b64url": {
+                      "type": "string"
+                    },
+                    "signature_algorithm": {
+                      "type": "string"
+                    },
+                    "signed_payload": {
+                      "type": "string"
+                    },
+                    "proof_url": {
+                      "type": "string"
+                    },
+                    "badge_url": {
+                      "type": "string"
+                    },
+                    "jwks_url": {
+                      "type": "string"
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required: x402 v2 PAYMENT-REQUIRED header with PayAI Bazaar discovery declaration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "x402StampPost",
+        "tags": [
+          "x402"
+        ],
+        "summary": "Pay-per-call notarization of a URL or text via x402 ($0.005 USDC on Solana). Always returns HTTP 402 until paid.",
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ],
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.005"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Public URL to notarize",
+                    "example": "https://example.com"
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "Raw text/document to notarize instead of a URL"
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "Optional label for text notarization"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed proof",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "receipt": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "signature_b64url": {
+                      "type": "string"
+                    },
+                    "signature_algorithm": {
+                      "type": "string"
+                    },
+                    "signed_payload": {
+                      "type": "string"
+                    },
+                    "proof_url": {
+                      "type": "string"
+                    },
+                    "badge_url": {
+                      "type": "string"
+                    },
+                    "jwks_url": {
+                      "type": "string"
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required: x402 v2 PAYMENT-REQUIRED header with PayAI Bazaar discovery declaration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/x402/diff": {
+      "post": {
+        "operationId": "x402DiffPost",
+        "tags": [
+          "x402"
+        ],
+        "summary": "Pay-per-call signed change-diff via x402 ($0.005 USDC on Solana). Always returns HTTP 402 until paid.",
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ],
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.005"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "proof_id_a": {
+                    "type": "string",
+                    "description": "Earlier proof id"
+                  },
+                  "proof_id_b": {
+                    "type": "string",
+                    "description": "Later proof id"
+                  },
+                  "proof_id": {
+                    "type": "string",
+                    "description": "Baseline proof id"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Live URL to re-fetch, notarize, and compare with proof_id",
+                    "example": "https://example.com"
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "Text to notarize and compare with proof_id"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed diff receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "changed": {
+                      "type": "boolean"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "receipt": {
+                      "type": "object"
+                    },
+                    "signature_b64url": {
+                      "type": "string"
+                    },
+                    "diff_url": {
+                      "type": "string"
+                    },
+                    "jwks_url": {
+                      "type": "string"
+                    },
+                    "new_proof": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required: x402 v2 PAYMENT-REQUIRED header with PayAI Bazaar discovery declaration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/proof/{id}": {
+      "get": {
+        "operationId": "proofPage",
+        "tags": [
+          "Verify"
+        ],
+        "summary": "Permanent public proof page (HTML) or signed record (?format=json)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proof certificate"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/badge.svg": {
+      "get": {
+        "operationId": "badge",
+        "tags": [
+          "Verify"
+        ],
+        "summary": "Embeddable SVG badge for a proof",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SVG image",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/jwks.json": {
+      "get": {
+        "operationId": "jwks",
+        "tags": [
+          "Verify"
+        ],
+        "summary": "Ed25519 public key (JWK set) for offline verification",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "JWKS"
+          }
+        }
+      }
+    },
+    "/.well-known/x402": {
+      "get": {
+        "operationId": "x402Discovery",
+        "tags": [
+          "x402"
+        ],
+        "summary": "x402 discovery document listing paid resources",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Discovery JSON"
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Health check",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "operationId": "stats",
+        "summary": "Live usage counters",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Stats JSON"
+          }
+        }
+      }
+    },
+    "/api/verify-session": {
+      "post": {
+        "operationId": "verifySession",
+        "summary": "Exchange a paid Stripe Checkout session_id for an instant ps_live_ API key",
+        "security": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "session_id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "API key"
+          },
+          "400": {
+            "description": "Invalid or unpaid session"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpEndpoint",
+        "tags": [
+          "Agents"
+        ],
+        "summary": "MCP Streamable HTTP endpoint (JSON-RPC 2.0)",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jsonrpc": {
+                    "type": "string"
+                  },
+                  "id": {},
+                  "method": {
+                    "type": "string"
+                  },
+                  "params": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response"
+          },
+          "402": {
+            "description": "Payment required after free daily proofs"
+          }
+        }
+      }
+    },
+    "/paid/mcp": {
+      "post": {
+        "operationId": "paidMcpEndpoint",
+        "tags": [
+          "Agents"
+        ],
+        "summary": "Paid MCP endpoint: every tools/call (except verify) requires $0.005 USDC via x402 or a paid API key",
+        "security": [
+          {
+            "x402Payment": []
+          },
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ],
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.005"
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        }
+      }
+    },
+    "/a2a": {
+      "post": {
+        "operationId": "a2aEndpoint",
+        "tags": [
+          "Agents"
+        ],
+        "summary": "A2A JSON-RPC 2.0 endpoint (message/send, tasks/send, agent/authenticatedExtendedCard)",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jsonrpc": {
+                    "type": "string"
+                  },
+                  "id": {},
+                  "method": {
+                    "type": "string"
+                  },
+                  "params": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A2A JSON-RPC response with a completed Task"
+          },
+          "402": {
+            "description": "Payment required after free daily proofs"
+          }
+        }
+      }
+    },
+    "/.well-known/agent.json": {
+      "get": {
+        "operationId": "agentCard",
+        "tags": [
+          "Agents"
+        ],
+        "summary": "A2A agent card",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Agent card"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "x402Payment": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "PAYMENT-SIGNATURE",
+        "description": "x402 payment: Solana USDC transaction signature (or base64 x402 payment payload). X-PAYMENT is also accepted."
+      },
+      "apiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Receipt": {
+        "type": "object",
+        "description": "Canonical signed notarization receipt.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subject_type": {
+            "type": "string",
+            "enum": [
+              "url",
+              "text"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "final_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "http_status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content_sha256": {
+            "type": "string",
+            "description": "SHA-256 of the canonical extracted text."
+          },
+          "raw_sha256": {
+            "type": "string",
+            "description": "SHA-256 of the raw response body (or raw text)."
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "byte_length": {
+            "type": "integer"
+          },
+          "signer_kid": {
+            "type": "string"
+          }
+        }
+      },
+      "PaymentRequired": {
+        "type": "object",
+        "required": [
+          "x402Version",
+          "accepts"
+        ],
+        "properties": {
+          "x402Version": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "resource": {
+            "type": "object"
+          },
+          "accepts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "extensions": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "x-discovery": {
+    "x402": "https://proofstamp.stunlist.com/.well-known/x402",
+    "jwks": "https://proofstamp.stunlist.com/.well-known/jwks.json",
+    "paidResources": [
+      "https://proofstamp.stunlist.com/api/x402/stamp",
+      "https://proofstamp.stunlist.com/api/x402/diff"
+    ]
+  }
+}
