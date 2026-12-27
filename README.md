@@ -1,6 +1,8 @@
 # ProofStamp — Cryptographic Web & Content Notary + Signed Change-Diff
 
 [![ProofStamp](https://proofstamp.stunlist.com/api/badge.svg)](https://proofstamp.stunlist.com)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-stunlist1-proofstamp-741a5781/badge.svg)](https://www.tensorblock.co/mcp/servers/github-stunlist1-proofstamp-741a5781)
+
 
 **Live App & API:** [https://proofstamp.stunlist.com](https://proofstamp.stunlist.com)  
 **MCP Endpoint (Streamable HTTP):** `https://proofstamp.stunlist.com/mcp`  
